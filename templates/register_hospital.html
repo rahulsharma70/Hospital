@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Register Hospital - Hospital Booking System{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 700px; margin-top: 4rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title text-center">Hospital Registration</h2>
+            <p style="text-align: center; color: var(--text-light); margin-top: 0.5rem;">
+                Register your hospital to use our booking system. Approval required.
+            </p>
+        </div>
+        
+        <div id="alert-container"></div>
+        
+        <form id="hospitalForm">
+            <div class="form-group">
+                <label class="form-label" for="name">Hospital Name <span style="color: var(--danger-color);">*</span></label>
+                <input type="text" class="form-control" id="name" name="name" required 
+                       placeholder="Enter hospital name">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address <span style="color: var(--danger-color);">*</span></label>
+                <input type="email" class="form-control" id="email" name="email" required 
+                       placeholder="Enter hospital email">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="mobile">Mobile Number <span style="color: var(--danger-color);">*</span></label>
+                <input type="text" class="form-control" id="mobile" name="mobile" required 
+                       placeholder="Enter hospital contact number">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="address_line1">Address Line 1</label>
+                <input type="text" class="form-control" id="address_line1" name="address_line1" 
+                       placeholder="Street address">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="address_line2">Address Line 2</label>
+                <input type="text" class="form-control" id="address_line2" name="address_line2" 
+                       placeholder="Area/Locality">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="address_line3">Address Line 3</label>
+                <input type="text" class="form-control" id="address_line3" name="address_line3" 
+                       placeholder="City, State, PIN">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="city">City</label>
+                <input type="text" class="form-control" id="city" name="city" 
+                       placeholder="Enter city">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="state">State</label>
+                <input type="text" class="form-control" id="state" name="state" 
+                       placeholder="Enter state">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="pincode">Pincode</label>
+                <input type="text" class="form-control" id="pincode" name="pincode" 
+                       placeholder="Enter pincode">
+            </div>
+            
+            <div class="alert alert-info">
+                <strong>Note:</strong> After registration, an approval request will be sent to the administrator. 
+                You will be notified once your hospital is approved. Only approved hospitals can be selected during user registration.
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Registration Request</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <p style="color: var(--text-light);">
+                <a href="/" style="color: var(--primary-color);">Back to Home</a> | 
+                <a href="/register" style="color: var(--primary-color);">User Registration</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('hospitalForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const alertContainer = document.getElementById('alert-container');
+    
+    const formData = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        mobile: document.getElementById('mobile').value,
+        address_line1: document.getElementById('address_line1').value,
+        address_line2: document.getElementById('address_line2').value,
+        address_line3: document.getElementById('address_line3').value,
+        city: document.getElementById('city').value,
+        state: document.getElementById('state').value,
+        pincode: document.getElementById('pincode').value
+    };
+    
+    try {
+        const response = await fetch('/api/hospitals/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            alertContainer.innerHTML = `
+                <div class="alert alert-success">
+                    <strong>Registration Submitted Successfully!</strong><br>
+                    Your hospital registration request has been sent for approval. 
+                    An email notification has been sent to the administrator.<br>
+                    Hospital ID: ${data.id}<br>
+                    Status: ${data.status}
+                </div>
+            `;
+            document.getElementById('hospitalForm').reset();
+        } else {
+            alertContainer.innerHTML = `<div class="alert alert-error">${data.detail || 'Registration failed'}</div>`;
+        }
+    } catch (error) {
+        alertContainer.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+    }
+});
+</script>
+{% endblock %}
+
